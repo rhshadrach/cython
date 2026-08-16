@@ -89,6 +89,8 @@ cdef class Foo:
 __doc__ += ur"""
 >>> print(Foo.__doc__)
 Foo docstring
+>>> print(Foo.__text_signature__)
+(*args, **kwargs)
 >>> print(Foo.__init__.__doc__)
 init Foo
 >>> print(Foo.__init__.__text_signature__)

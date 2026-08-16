@@ -78,6 +78,11 @@ cdef class Foo:
         return self
 
 
+cdef class Baz:
+    def __init__(self, a, b=42):
+        pass
+
+
 __doc__ += ur"""
 >>> print(Foo.__doc__)
 Foo docstring
@@ -97,6 +102,9 @@ def test_nonlimited_api():
     __call__(self, a: int, b: float = 1.0, *args: tuple, **kwargs: dict) -> (None, True)
     <BLANKLINE>
     call docstring
+
+    >>> print(Baz.__init__.__doc__)
+    __init__(self, a, b=42)
     """
 
 __doc__ += ur"""

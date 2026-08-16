@@ -166,8 +166,8 @@ class EmbedSignature(CythonTransform):
                 func_doc = '%s -> %s' % (func_doc, ret_doc)
         return func_doc
 
-    def _embed_signature(self, signature, node_doc):
-        if self.is_format_clinic and self.current_directives['binding']:
+    def _embed_signature(self, signature, node_doc, is_special=False):
+        if self.is_format_clinic and self.current_directives['binding'] and not is_special:
             return node_doc
         if node_doc:
             if self.is_format_clinic:
@@ -248,7 +248,9 @@ class EmbedSignature(CythonTransform):
                 old_doc = node.py_func.entry.doc
             else:
                 old_doc = None
-            new_doc = self._embed_signature(signature, old_doc)
+            new_doc = self._embed_signature(signature, old_doc, node.entry.is_special)
+            if new_doc is None:
+                return node
             if not node.entry.is_special or is_constructor or node.entry.wrapperbase_cname is not None:
                 # TODO: the wrapperbase must be generated for __doc__ to exist;
                 # however this phase is run later in the pipeline than
@@ -257,6 +259,16 @@ class EmbedSignature(CythonTransform):
                 doc_holder.doc = EncodedString(new_doc)
             if not is_constructor and getattr(node, 'py_func', None) is not None:
                 node.py_func.entry.doc = EncodedString(new_doc)
+            if is_constructor and self.is_format_clinic:
+                class_scope = getattr(self.class_node.entry.type, 'scope', None)
+                if class_scope is not None:
+                    cls_signature = self._fmt_signature(
+                        None, self.class_name, node.args,
+                        npoargs=npoargs, npargs=npargs, pargs=node.star_arg,
+                        nkargs=nkargs, kargs=node.starstar_arg,
+                        hide_self=True)
+                    class_doc = self._embed_signature(cls_signature, class_scope.doc, is_special=True)
+                    class_scope.doc = EncodedString(class_doc)
         return node
 
     def visit_CFuncDefNode(self, node):
@@ -278,6 +290,8 @@ class EmbedSignature(CythonTransform):
             else:
                 old_doc = None
             new_doc = self._embed_signature(signature, old_doc)
+            if new_doc is None:
+                return node
             node.entry.doc = EncodedString(new_doc)
             py_func = getattr(node, 'py_func', None)
             if py_func is not None:

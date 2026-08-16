@@ -3606,8 +3606,11 @@ class DefNode(FuncDefNode):
             entry.doc = embed_position(self.pos, self.doc)
             entry.doc_cname = punycodify_name(Naming.funcdoc_prefix + prefix + name)
             if entry.is_special:
-                if entry.name in TypeSlots.invisible or not entry.doc or (
-                        entry.name in '__getattr__' and env.directives['fast_getattr']):
+                if (
+                    entry.name in TypeSlots.invisible
+                    or (not entry.doc and not env.directives['embedsignature'])
+                    or (entry.name in '__getattr__' and env.directives['fast_getattr'])
+                ):
                     entry.wrapperbase_cname = None
                 else:
                     entry.wrapperbase_cname = punycodify_name(Naming.wrapperbase_prefix + prefix + name)
@@ -5968,7 +5971,7 @@ class CClassDefNode(ClassDefNode):
             # a significant performance hit. (See trac #561.)
             for func in entry.type.scope.pyfunc_entries:
                 is_buffer = func.name in ('__getbuffer__', '__releasebuffer__')
-                if (func.is_special and Options.docstrings and
+                if (func.is_special and Options.docstrings and func.doc and
                         func.wrapperbase_cname and not is_buffer):
                     slot = TypeSlots.get_slot_table(
                         entry.type.scope.directives).get_slot_by_method_name(func.name)

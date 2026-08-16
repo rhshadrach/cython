@@ -83,6 +83,12 @@ Features added
 * ``TreeFragment.parse_from_strings()`` now supports full modules and ``.pxd`` files.
   Patch by Itamar Turner-Trauring.  (Github issue :issue:`7827`)
 
+* With ``embedsignature.format=clinic``, special methods of extension types and the
+  types themselves now provide a ``__text_signature__``, making ``inspect.signature()``
+  work for them (except for methods in Limited API builds).  Special methods without
+  a docstring now also get their signature embedded, in all signature formats.
+  Patch by Richard Shadrach.  (Github issue :issue:`3873`, :issue:`5722`, :issue:`1577`)
+
 Bugs fixed
 ----------
 
